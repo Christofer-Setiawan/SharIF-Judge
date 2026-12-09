@@ -124,6 +124,19 @@ class Submit extends CI_Controller
 
 	public function index()
 	{
+		if ($this->user->level == 0 && isset($this->user->selected_assignment['id']) && $this->user->selected_assignment['id'] != 0){
+			$assignment     = $this->user->selected_assignment;
+			$user_ip        = $this->input->ip_address();
+			$now            = shj_now();
+			$is_this_active = ($now >= strtotime($assignment['start_time']) && $now <= strtotime($assignment['finish_time']));
+		
+			if ( ! $is_this_active && $this->assignment_model->has_active_quiz()){
+				show_error('Anda tidak dapat mengakses assignment ini karena sedang ada kuis yang berlangsung.', 403, 'Akses Ditolak');
+			}
+			if ( ! $this->assignment_model->is_ip_allowed($user_ip, $assignment['ipv4_subnets'])){
+				show_error("Anda tidak dapat mengakses assignment ini karena mengakses dari IP {$user_ip}, di luar dari subnet yang diizinkan {$assignment['ipv4_subnets']}", 403, 'Akses Ditolak');
+			}
+		}
 		$this->form_validation->set_rules('problem', 'problem', 'required|integer|greater_than[0]', array('greater_than' => 'Select a %s.'));
 		$this->form_validation->set_rules('language', 'language', 'required|callback__check_language', array('_check_language' => 'Select a valid %s.'));
 
