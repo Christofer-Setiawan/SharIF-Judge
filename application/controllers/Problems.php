@@ -44,7 +44,18 @@ class Problems extends CI_Controller
 			show_error('No assignment selected.');
 
 		$assignment = $this->assignment_model->assignment_info($assignment_id);
+		if ($this->user->level == 0){
+			$user_ip        = $this->input->ip_address();
+			$now            = shj_now();
+			$is_this_active = ($now >= strtotime($assignment['start_time']) && $now <= strtotime($assignment['finish_time']));
 
+			if ( ! $is_this_active && $this->assignment_model->has_active_quiz()){
+				show_error('Anda tidak dapat mengakses assignment ini karena sedang ada kuis yang berlangsung.', 403, 'Akses Ditolak');
+			}
+			if ( ! $this->assignment_model->is_ip_allowed($user_ip, $assignment['ipv4_subnets'])){
+				show_error("Anda tidak dapat mengakses assignment ini karena mengakses dari IP {$user_ip}, di luar dari subnet yang diizinkan {$assignment['ipv4_subnets']}", 403, 'Akses Ditolak');
+			}
+		}
 		$data = array(
 			'all_assignments' => $this->all_assignments,
 			'all_problems' => $this->assignment_model->all_problems($assignment_id),
