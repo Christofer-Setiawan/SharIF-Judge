@@ -14,7 +14,9 @@
 {% block title_menu %}
 {% if user.level >= 2 %}
 <span class="title_menu_item"><a href="{{ site_url('assignments/add') }}"><i class="fa fa-plus color8"></i> Add</a></span>
-<span class="title_menu_item"><a href="{{site_url('assignments/downloadAllAsignments')}}"><i class="fa fa-download color10"> Download All</i></a></span>
+{% endif %}
+{% if user.level >= 1 %}
+<span class="title_menu_item"><a href="{{ site_url('assignments/downloadAllAsignments') }}"><i class="fa fa-download color10"></i> Download All</a></span>
 {% endif %}
 {% endblock %}
 
