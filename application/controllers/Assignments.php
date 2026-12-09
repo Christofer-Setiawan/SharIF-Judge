@@ -39,8 +39,23 @@ class Assignments extends CI_Controller
 			'messages' => $this->messages,
 		);
 
+		$now = shj_now();
+		$has_active_quiz = $this->assignment_model->has_active_quiz();
+		
 		foreach ($data['all_assignments'] as &$item)
 		{
+
+			$is_active = ($now >= strtotime($item['start_time']) && $now <= strtotime($item['finish_time']));
+			if ($is_active){
+				$item['time_color'] = 'green';
+			}
+			else if ($has_active_quiz){
+				$item['time_color'] = 'red';
+			}
+			else{
+				$item['time_color'] = 'black';
+			}
+			
 			$extra_time = $item['extra_time'];
 			$delay = shj_now()-strtotime($item['finish_time']);;
 			ob_start();
@@ -78,8 +93,28 @@ class Assignments extends CI_Controller
 
 		if ($this->form_validation->run())
 		{
-			$this->user->select_assignment($this->input->post('assignment_select'));
 			$this->assignment = $this->assignment_model->assignment_info($this->input->post('assignment_select'));
+
+			if ($this->user->level == 0){
+				$user_ip        = $this->input->ip_address();
+				$now            = shj_now();
+				$is_this_active = ($now >= strtotime($this->assignment['start_time']) && $now <= strtotime($this->assignment['finish_time']));
+			
+				if ( ! $is_this_active && $this->assignment_model->has_active_quiz()){
+					$json_result = array('done' => 0, 'message' => 'Anda tidak dapat mengakses assignment ini karena sedang ada kuis yang berlangsung.');
+					$this->output->set_header('Content-Type: application/json; charset=utf-8');
+					echo json_encode($json_result);
+					return;
+				}
+			
+				if ( ! $this->assignment_model->is_ip_allowed($user_ip, $this->assignment['ipv4_subnets'])){
+					$json_result = array('done' => 0, 'message' => "Anda tidak dapat mengakses assignment ini karena mengakses dari IP {$user_ip}, di luar dari subnet yang diizinkan {$this->assignment['ipv4_subnets']}");
+					$this->output->set_header('Content-Type: application/json; charset=utf-8');
+					echo json_encode($json_result);
+					return;
+				}
+			}
+			$this->user->select_assignment($this->input->post('assignment_select'));
 			$json_result = array(
 				'done' => 1,
 				'finish_time' => $this->assignment['finish_time'],
