@@ -136,6 +136,8 @@ class Install extends CI_Controller
 				'participants'  => array('type' => 'TEXT'),
 				'moss_update'   => array('type' => 'VARCHAR', 'constraint' => 30, 'default' => 'Never'),
 				'archived_assignment'          => array('type' => 'TINYINT', 'constraint' => 1),
+				'is_quiz'       => array('type' => 'TINYINT', 'constraint' => 1, 'default' => 0),
+				'ipv4_subnets'  => array('type' => 'TEXT', 'null' => TRUE),
 			);
 			$this->dbforge->add_field($fields);
 			$this->dbforge->add_key('id', TRUE); // PRIMARY KEY
