@@ -494,35 +494,48 @@ class Assignment_model extends CI_Model
 
 	//new code
 	//untuk mengecek ada yang aktif atau tidak quiz dalam waktu saat ini
-	public function has_active_quiz(){
-		$now = shj_now();
-		foreach ($this->all_assignments() as $a){
-			if ((int)$a['is_quiz'] === 1 && $now >= strtotime($a['start_time']) && $now <= strtotime($a['finish_time'])){
-				return TRUE;
-			}
-		}
-		return FALSE;
-	}
+	public function checkQuizAktif(){
+       $waktuSekarang = shj_now();
+		
+       foreach ($this->all_assignments() as $setiapAssigment){
+           if((int)$setiapAssigment['is_quiz'] == 1 && $waktuSekarang >= strtotime($setiapAssigment['start_time']) && $waktuSekarang <= strtotime($setiapAssigment['finish_time'])){
+               return true;
+           }
+       }
+       return false;
+   }
+
 
 	//untuk mengecek ipnya termasuk dalam range ip yang di izinkan
-	public function is_ip_allowed($student_ip, $subnets_csv){
-		$subnets_csv = trim((string)$subnets_csv);
-		if ($subnets_csv === ''){
-			return TRUE;
-		}
-		foreach (explode(',', $subnets_csv) as $cidr){
-			$parts = explode('/', trim($cidr));
-			if (count($parts) !== 2){
-				continue;
-			}
-			list($subnet_ip, $prefix) = $parts;
-			$prefix = (int)$prefix;
-			$mask = ($prefix === 0) ? 0 : (~0 << (32 - $prefix));
-	
-			if ((ip2long($student_ip) & $mask) === (ip2long($subnet_ip) & $mask)){
-				return TRUE;
-			}
-		}
-		return FALSE;
-	}
+	 public function checkIP($ipMahasiswa, $subnetProtecion){
+       $subnet = trim((string)$subnetProtecion);
+       if($subnet == ""){
+           return true;
+       }
+       else{
+           foreach(explode(",", $subnetProtecion) as $subnets){
+               $bagianSubnet = explode("/", trim($subnets));
+
+               if(count($bagianSubnet) != 2){
+                   continue;
+               }
+               else{
+                   list($subnet_ip, $prefix) = $bagianSubnet;
+                   $prefix = (int)$prefix;
+
+                   if($prefix == 0){
+                       $mask = 0;
+                   }
+                   else{
+                       $mask = ~0 << (32 - $prefix);
+                   }
+
+                   if ((ip2long($ipMahasiswa) & $mask) === (ip2long($subnet_ip) & $mask)){
+                       return true;
+                   }
+               }
+           }
+           return false;
+       }
+   }
 }
